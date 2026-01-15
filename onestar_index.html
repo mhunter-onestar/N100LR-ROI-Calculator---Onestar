@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N100LR ROI Calculator - Onestar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            border: 2px solid #d4af37;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            max-width: 200px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 5px;
+            color: #1a1a1a;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1em;
+            color: #d4af37;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .tagline {
+            font-size: 0.95em;
+            color: #4a4a4a;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(45, 45, 45, 0.95);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            color: #d4af37;
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 0.95em;
+            color: #e0e0e0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 2px solid #d4af37;
+            border-radius: 6px;
+            background: rgba(25, 25, 25, 0.8);
+            color: #f5f5f5;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+            background: rgba(25, 25, 25, 1);
+        }
+
+        .unit {
+            color: #a8a8a8;
+            font-size: 0.85em;
+            min-width: 45px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .result-box {
+            background: rgba(25, 25, 25, 0.8);
+            border: 2px solid #d4af37;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 0.85em;
+            color: #a8a8a8;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: #d4af37;
+        }
+
+        .result-box.positive {
+            background: rgba(25, 25, 25, 0.8);
+            border-color: #90ee90;
+        }
+
+        .result-box.positive .result-value {
+            color: #90ee90;
+        }
+
+        .summary-section {
+            grid-column: 1 / -1;
+            background: rgba(45, 45, 45, 0.95);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .summary-section h3 {
+            color: #d4af37;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .benefit-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .benefit-item {
+            background: rgba(25, 25, 25, 0.8);
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #d4af37;
+        }
+
+        .benefit-label {
+            font-size: 0.85em;
+            color: #a8a8a8;
+            margin-bottom: 4px;
+        }
+
+        .benefit-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #90ee90;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: rgba(25, 25, 25, 0.8);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #d4af37;
+        }
+
+        .comparison-table th {
+            background: rgba(212, 175, 55, 0.2);
+            padding: 12px;
+            text-align: left;
+            color: #d4af37;
+            font-weight: 600;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+            color: #e0e0e0;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table .label-col {
+            color: #a8a8a8;
+            font-weight: 500;
+        }
+
+        .comparison-table .wired {
+            color: #ff6b6b;
+        }
+
+        .comparison-table .wireless {
+            color: #90ee90;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #d4af37;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            background: #ffd700;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(212, 175, 55, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            color: #a8a8a8;
+            font-size: 0.9em;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 2px solid #d4af37;
+        }
+
+        .contact-info {
+            margin-top: 15px;
+            color: #e0e0e0;
+        }
+
+        .footer-tagline {
+            color: #d4af37;
+            font-style: italic;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .benefit-list {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .result-value {
+                font-size: 1.3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/769e0a96-bb94-4c33-bc2d-78a32209767d" alt="Onestar Logo" class="logo">
+            <h1>N100LR ROI Calculator</h1>
+            <p class="subtitle">Industrial IoT Wireless Local Node for LoRaWAN</p>
+            <p class="tagline">Local expertise. Trusted partners. Smarter automation.</p>
+        </header>
+
+        <div class="main-content">
+            <!-- INPUT SECTION -->
+            <div class="card">
+                <h2>📋 Your Facility</h2>
+                
+                <div class="form-group">
+                    <label for="facilityName">Facility Name</label>
+                    <input type="text" id="facilityName" placeholder="e.g., Manufacturing Plant A">
+                </div>
+
+                <div class="form-group">
+                    <label for="numSensors">Number of Sensors Needed</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="numSensors" value="30" min="1">
+                        <span class="unit">units</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="avgDistance">Average Distance to Control Room</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="avgDistance" value="500" min="10">
+                        <span class="unit">feet</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="laborRate">Annual Plant Labor Rate</label>
+                    <div class="input-wrapper">
+                        <span class="unit">$</span>
+                        <input type="number" id="laborRate" value="65" min="10">
+                        <span class="unit">/hr</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="downtimeCost">Current Downtime Cost</label>
+                    <div class="input-wrapper">
+                        <span class="unit">$</span>
+                        <input type="number" id="downtimeCost" value="5000" min="100">
+                        <span class="unit">/hr</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="equipmentValue">Average Equipment Value per Sensor</label>
+                    <div class="input-wrapper">
+                        <span class="unit">$</span>
+                        <input type="number" id="equipmentValue" value="25000" min="1000">
+                    </div>
+                </div>
+
+                <button onclick="calculateROI()">Calculate ROI</button>
+            </div>
+
+            <!-- RESULTS SECTION -->
+            <div class="card">
+                <h2>💰 ROI Summary</h2>
+                <div class="results-grid">
+                    <div class="result-box">
+                        <div class="result-label">5-Year Cost Savings</div>
+                        <div class="result-value" id="costSavings">$51,308</div>
+                    </div>
+                    <div class="result-box positive">
+                        <div class="result-label">Payback Period</div>
+                        <div class="result-value" id="paybackMonths">0.1</div>
+                        <div class="result-label" style="margin-top: 3px;">months</div>
+                    </div>
+                    <div class="result-box positive">
+                        <div class="result-label">5-Year Net Savings</div>
+                        <div class="result-value" id="netSavings">$191,483</div>
+                    </div>
+                    <div class="result-box positive">
+                        <div class="result-label">ROI Return</div>
+                        <div class="result-value" id="roiPercent">698%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BENEFITS BREAKDOWN -->
+            <div class="summary-section">
+                <h3>✨ Annual Benefits Breakdown</h3>
+                <div class="benefit-list">
+                    <div class="benefit-item">
+                        <div class="benefit-label">Installation Labor Savings</div>
+                        <div class="benefit-value" id="laborSavings">$14,625</div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-label">Maintenance Reduction</div>
+                        <div class="benefit-value" id="maintenanceReduction">$1,560</div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-label">Monitoring Labor Savings</div>
+                        <div class="benefit-value" id="monitoringReduction">$2,600</div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-label">Downtime Reduction Value</div>
+                        <div class="benefit-value" id="downtimeReduction">$1,750</div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-label">Equipment Lifespan Value</div>
+                        <div class="benefit-value" id="equipmentValue">$7,500</div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-label">Total Annual Benefits</div>
+                        <div class="benefit-value" id="totalBenefits">$28,035</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 25px; margin-bottom: 15px;">Wired vs. N100LR Comparison</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Cost Category</th>
+                            <th class="wired">Wired System</th>
+                            <th class="wireless">N100LR Wireless</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="label-col">Year 1 Installation Cost</td>
+                            <td class="wired" id="wiredYear1">$29,525</td>
+                            <td class="wireless" id="wirelessYear1">$5,525</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Annual Operating Cost</td>
+                            <td class="wired" id="wiredAnnual">$10,467</td>
+                            <td class="wireless" id="wirelessAnnual">$3,640</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">5-Year Total Cost</td>
+                            <td class="wired" id="wiredTotal">$71,393</td>
+                            <td class="wireless" id="wirelessTotal">$20,085</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Onestar, LLC</strong></p>
+            <p>Industrial Controls & Automation Solutions</p>
+            <div class="contact-info">
+                <p>Questions about your ROI calculation?</p>
+                <p>📧 Contact: mhunter@onestartx.com</p>
+            </div>
+            <p class="footer-tagline">Local expertise. Trusted partners. Smarter automation.</p>
+        </div>
+    </div>
+
+    <script>
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+
+        function formatNumber(value) {
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 1
+            }).format(value);
+        }
+
+        function calculateROI() {
+            // Get input values
+            const numSensors = parseFloat(document.getElementById('numSensors').value) || 30;
+            const avgDistance = parseFloat(document.getElementById('avgDistance').value) || 500;
+            const laborRate = parseFloat(document.getElementById('laborRate').value) || 65;
+            const downtimeCost = parseFloat(document.getElementById('downtimeCost').value) || 5000;
+            const equipmentValue = parseFloat(document.getElementById('equipmentValue').value) || 25000;
+
+            // Wired calculations
+            const wiredConduitTotal = (avgDistance * 2.5) * 5.5;
+            const wiredSensorCost = numSensors * 80;
+            const wiredGateway = 1000;
+            const wiredCableTrays = 1200;
+            const wiredConnectors = 500;
+            const wiredMaterial = wiredConduitTotal + wiredSensorCost + wiredGateway + wiredCableTrays + wiredConnectors;
+            
+            const wiredInstallHours = numSensors * 8;
+            const wiredDesignHours = 30;
+            const wiredLabor = (wiredInstallHours + wiredDesignHours) * laborRate;
+            
+            const wiredYear1 = wiredMaterial + wiredLabor;
+            const wiredAnnual = 2000 + (40 * laborRate) + (80 * laborRate) + 667;
+            const wiredTotal5Year = wiredYear1 + (wiredAnnual * 4);
+
+            // Wireless calculations
+            const wirelessSensorCost = numSensors * 80;
+            const wirelessGateway = 1500;
+            const wirelessMaterial = wirelessSensorCost + wirelessGateway;
+            
+            const wirelessInstallHours = numSensors * 0.5;
+            const wirelessDesignHours = 10;
+            const wirelessLabor = (wirelessInstallHours + wirelessDesignHours) * laborRate;
+            
+            const wirelessYear1 = wirelessMaterial + wirelessLabor;
+            const wirelessAnnual = 0 + (16 * laborRate) + (40 * laborRate) + 0;
+            const wirelessTotal5Year = wirelessYear1 + (wirelessAnnual * 4);
+
+            // Benefits
+            const installationLaborSavings = (wiredInstallHours - wirelessInstallHours) * laborRate;
+            const maintenanceReduction = (40 - 16) * laborRate;
+            const monitoringReduction = (80 - 40) * laborRate;
+            const downtimeReductionAnnual = downtimeCost * 0.35;
+            const equipmentLifespanValue = (numSensors * equipmentValue) * 0.05 / 5;
+
+            const annualBenefits = installationLaborSavings + maintenanceReduction + monitoringReduction + downtimeReductionAnnual + equipmentLifespanValue;
+            const fiveYearBenefits = annualBenefits * 5;
+
+            const costSavings = wiredTotal5Year - wirelessTotal5Year;
+            const netSavings = fiveYearBenefits + costSavings;
+            const paybackMonths = (wirelessYear1 - wiredYear1) / (annualBenefits / 12);
+            const roiPercent = (fiveYearBenefits / wirelessTotal5Year) * 100;
+
+            // Update results
+            document.getElementById('costSavings').textContent = formatCurrency(costSavings);
+            document.getElementById('netSavings').textContent = formatCurrency(netSavings);
+            document.getElementById('paybackMonths').textContent = paybackMonths > 0 ? formatNumber(paybackMonths) : '< 1 month';
+            document.getElementById('roiPercent').textContent = formatNumber(roiPercent) + '%';
+
+            // Update benefits
+            document.getElementById('laborSavings').textContent = formatCurrency(installationLaborSavings);
+            document.getElementById('maintenanceReduction').textContent = formatCurrency(maintenanceReduction);
+            document.getElementById('monitoringReduction').textContent = formatCurrency(monitoringReduction);
+            document.getElementById('downtimeReduction').textContent = formatCurrency(downtimeReductionAnnual);
+            document.getElementById('equipmentValue').textContent = formatCurrency(equipmentLifespanValue);
+            document.getElementById('totalBenefits').textContent = formatCurrency(annualBenefits);
+
+            // Update comparison table
+            document.getElementById('wiredYear1').textContent = formatCurrency(wiredYear1);
+            document.getElementById('wirelessYear1').textContent = formatCurrency(wirelessYear1);
+            document.getElementById('wiredAnnual').textContent = formatCurrency(wiredAnnual);
+            document.getElementById('wirelessAnnual').textContent = formatCurrency(wirelessAnnual);
+            document.getElementById('wiredTotal').textContent = formatCurrency(wiredTotal5Year);
+            document.getElementById('wirelessTotal').textContent = formatCurrency(wirelessTotal5Year);
+        }
+
+        // Calculate on page load
+        window.addEventListener('load', calculateROI);
+
+        // Recalculate on input change
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('change', calculateROI);
+        });
+    </script>
+</body>
+</html>
